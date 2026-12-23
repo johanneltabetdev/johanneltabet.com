@@ -417,9 +417,19 @@
         background: var(--cv-accent-soft);
       }
       @media (pointer: coarse) {
+        .slider-nav {
+          gap: 12px;
+        }
         .slider-nav button {
-          width: 44px;
-          height: 44px;
+          position: relative;
+          width: 32px;
+          height: 32px;
+        }
+        /* invisible: keeps a 44px tap area around the smaller circle */
+        .slider-nav button::after {
+          content: "";
+          position: absolute;
+          inset: -7px;
         }
         .slider-nav svg {
           width: 18px;
@@ -592,13 +602,9 @@
       <h2 id="selected-work-at-louis-vuitton">
         Selected work at Louis Vuitton
       </h2>
-      <p>
-        I joined Louis Vuitton's web platform in 2019 as a freelancer and went
-        in-house in 2023.
-      </p>
       <h3 id="design-system">Design System</h3>
       <p>
-        I lead the Design System that 6 squads build on: Vue and framework-agnostic components, design tokens from Figma to code, and documentation in Storybook.
+        I lead the Design System that 6 squads build on: Vue and framework-agnostic components in TypeScript, design tokens from Figma to code, and documentation in Storybook.
       </p>
       <h3 id="accessibility">Accessibility</h3>
       <p>
@@ -606,7 +612,7 @@
       </p>
       <h3 id="tooling">Tooling</h3>
       <p>
-        I work on the tools Front-End teams use every day: the monorepo, the Vite build, package releases, and CI/CD with GitHub Actions for tests, quality checks and deployments. I also work on shared instructions and skills for GitHub Copilot and Claude Code.
+        I work on the tools Front-End teams use every day: the monorepo, the Vite build, Node.js scripts, package releases, and CI/CD with GitHub Actions for tests, quality checks and deployments. I also work on shared instructions and skills for GitHub Copilot and Claude Code.
       </p>
       <h3 id="performance-edge-and-monitoring">Performance, edge and monitoring</h3>
       <p>
@@ -674,7 +680,7 @@
         <ul>
           <li>
             <span class="name"
-              ><a href="http://mw.johanneltabet.fr"
+              ><a href="https://mw-architecture.fr/"
                 ><strong>MW Architecture</strong></a
               ></span
             ><span class="sep">: </span>Custom WordPress theme for an
@@ -767,10 +773,6 @@
         Senior Front-End Developer, in-house · 2023 – 2026<br />
         Senior Front-End Developer, freelance · 2019 – 2023
       </p>
-      <p>
-        Stack and tools: Vue, Nuxt, TypeScript, Node.js, Web Components, Vite,
-        Storybook, Figma, GitHub Actions, Akamai EdgeWorkers, Dynatrace
-      </p>
       <h3 id="freelance--paris">Freelance · Paris</h3>
       <p>Front-End Developer for agencies and brands · 2013 – 2019</p>
       <h3 id="internships--paris">Internships · Paris</h3>
@@ -779,7 +781,6 @@
     <footer class="site-footer">
       <p>
         <strong>Johann Eltabet</strong>, Front-End Architect in Paris.
-        References available on request.
       </p>
       <ul class="links">
         <li>
