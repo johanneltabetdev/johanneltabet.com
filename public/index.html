@@ -324,7 +324,6 @@
         overflow-y: hidden; /* iOS: no vertical wobble inside the slider */
         scroll-snap-type: x mandatory;
         scroll-padding-inline: var(--gutter);
-        overscroll-behavior-x: contain;
         scrollbar-width: none;
       }
       .cards-list::-webkit-scrollbar {
@@ -350,6 +349,16 @@
         border-radius: var(--cv-radius);
         font-size: var(--cv-text-sm);
         line-height: var(--cv-leading-ui);
+      }
+      /* the last card cannot reach the left edge: snap it to the right one,
+         otherwise iOS stops short of the end */
+      .cards-list li:last-child {
+        scroll-snap-align: end;
+      }
+      @media (hover: hover) {
+        .cards-list {
+          overscroll-behavior-x: contain; /* trackpads: no accidental "back" */
+        }
       }
       .cards-list .name {
         display: block;
@@ -876,27 +885,55 @@
         s.after(nav);
         var b = nav.querySelectorAll("button");
         var reduce = matchMedia("(prefers-reduced-motion: reduce)");
+        var list = s.querySelector("ul");
+        var cards = s.querySelectorAll("li");
+        var first = cards[0];
+        var last = cards[cards.length - 1];
         var goal = null; /* where a tap is heading, so fast taps add up */
         var timer;
         var max = function () {
           return s.scrollWidth - s.clientWidth;
         };
-        /* scroll position that brings each card to the text column */
+        /* one stop per card, measured from the first card */
         var stops = function () {
-          var pad = parseFloat(getComputedStyle(s).scrollPaddingLeft) || 0;
-          var left = s.getBoundingClientRect().left;
-          return Array.from(s.querySelectorAll("li"), function (li) {
-            var x = li.getBoundingClientRect().left - left + s.scrollLeft - pad;
-            return Math.max(0, Math.min(max(), Math.round(x)));
+          var x0 = first.getBoundingClientRect().left;
+          return Array.from(cards, function (li) {
+            return Math.min(max(), li.getBoundingClientRect().left - x0);
           });
         };
-        var pos = function () {
-          return goal === null ? s.scrollLeft : goal;
+        /* Start and end are read from where the cards are, not from scrollLeft:
+           iOS can rest a few pixels short of the maximum. */
+        var edges = function () {
+          if (goal !== null) return [goal < 4, goal > max() - 4];
+          var box = s.getBoundingClientRect();
+          var css = getComputedStyle(list);
+          var gap = function (v) {
+            var pad = parseFloat(v) || 0;
+            return pad - Math.min(pad, 24);
+          };
+          return [
+            first.getBoundingClientRect().left >= box.left + gap(css.paddingLeft) - 1,
+            last.getBoundingClientRect().right <= box.right - gap(css.paddingRight) + 1,
+          ];
+        };
+        var upd = function () {
+          var e = edges();
+          b[0].setAttribute("aria-disabled", e[0]);
+          b[1].setAttribute("aria-disabled", e[1]);
+          nav.hidden = max() <= 4;
+        };
+        var settle = function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            goal = null;
+            upd();
+          }, 200);
         };
         var go = function (dir) {
-          var from = pos();
+          if (edges()[dir > 0 ? 1 : 0]) return;
+          var from = goal === null ? s.scrollLeft : goal;
           var next = stops().filter(function (x) {
-            return dir > 0 ? x > from + 4 : x < from - 4;
+            return dir > 0 ? x > from + 8 : x < from - 8;
           });
           if (!next.length) return;
           goal = dir > 0 ? Math.min.apply(null, next) : Math.max.apply(null, next);
@@ -904,25 +941,16 @@
           settle();
           upd();
         };
-        var settle = function () {
-          clearTimeout(timer);
-          timer = setTimeout(function () {
-            goal = null;
-            upd();
-          }, 180);
-        };
         b[0].onclick = function () {
           go(-1);
         };
         b[1].onclick = function () {
           go(1);
         };
-        /* aria-disabled, not disabled: the button keeps focus at each end */
-        var upd = function () {
-          b[0].setAttribute("aria-disabled", pos() < 4);
-          b[1].setAttribute("aria-disabled", pos() > max() - 4);
-          nav.hidden = max() <= 4;
+        var release = function () {
+          goal = null; /* a finger on the cards always wins */
         };
+        s.addEventListener("touchstart", release, { passive: true });
         s.addEventListener(
           "scroll",
           function () {
@@ -931,13 +959,10 @@
           },
           { passive: true },
         );
-        s.addEventListener(
-          "touchstart",
-          function () {
-            goal = null;
-          },
-          { passive: true },
-        );
+        s.addEventListener("scrollend", function () {
+          release();
+          upd();
+        });
         addEventListener("resize", upd);
         if (document.fonts) document.fonts.ready.then(upd);
         upd();
