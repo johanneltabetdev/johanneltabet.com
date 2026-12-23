@@ -321,6 +321,7 @@
         margin: 0 calc(50% - 50vw) var(--cv-space-s);
         padding: 0;
         overflow-x: auto;
+        overflow-y: hidden; /* iOS: no vertical wobble inside the slider */
         scroll-snap-type: x mandatory;
         scroll-padding-inline: var(--gutter);
         overscroll-behavior-x: contain;
@@ -389,11 +390,34 @@
         color: var(--cv-fg);
         cursor: pointer;
         padding: 0;
+        -webkit-appearance: none;
+        appearance: none;
+        touch-action: manipulation; /* iOS: fast taps must not zoom the page */
+        -webkit-tap-highlight-color: transparent;
       }
-      .slider-nav button:hover:not(:disabled) {
+      .slider-nav[hidden] {
+        display: none;
+      }
+      /* hover only where it exists: on touch screens it stays stuck after a tap */
+      @media (hover: hover) {
+        .slider-nav button:hover:not([aria-disabled="true"]) {
+          background: var(--cv-accent-soft);
+        }
+      }
+      .slider-nav button:active:not([aria-disabled="true"]) {
         background: var(--cv-accent-soft);
       }
-      .slider-nav button:disabled {
+      @media (pointer: coarse) {
+        .slider-nav button {
+          width: 44px;
+          height: 44px;
+        }
+        .slider-nav svg {
+          width: 18px;
+          height: 18px;
+        }
+      }
+      .slider-nav button[aria-disabled="true"] {
         opacity: var(--cv-disabled);
         cursor: default;
       }
@@ -429,10 +453,12 @@
 
       /* Footer */
       .site-footer {
+        box-sizing: border-box;
+        width: calc(100% - var(--cv-space-m) * 2);
         max-width: var(--cv-width);
         margin: 0 auto;
-        padding: var(--cv-space-l) var(--cv-space-m) var(--cv-space-2xl);
-        border-top: var(--cv-border) solid var(--cv-rule);
+        padding: var(--cv-space-l) 0 var(--cv-space-2xl);
+        border-top: var(--cv-border-strong) solid var(--cv-fg); /* same line as the sections */
         color: var(--cv-muted);
         font-size: var(--cv-text-sm);
       }
@@ -468,6 +494,24 @@
         height: var(--cv-space-m);
       }
 
+
+      /* Section titles: large blue serif under a dark rule */
+      .markdown-body h2 {
+        margin: var(--cv-space-2xl) 0 var(--cv-space-m);
+        padding-top: var(--cv-space-s);
+        border-top: var(--cv-border-strong) solid var(--cv-fg);
+        color: var(--cv-accent-text);
+        text-decoration: none;
+      }
+      .markdown-body h2,
+      .markdown-body h3 {
+        text-wrap: balance; /* even lines when a title wraps */
+      }
+      @media (max-width: 768px) {
+        .markdown-body h2 {
+          font-size: var(--cv-text-4xl); /* one step up on mobile */
+        }
+      }
       @media (forced-colors: active) {
         .btn {
           border-color: ButtonText;
@@ -516,16 +560,16 @@
         </p>
 
         <p>
-          I'm a Front-End Architect based in Paris. I have been building for the
-          web since 2013, first as a freelancer for agencies and brands, and
-          since 2019 at Louis Vuitton, where I work on the design system,
-          accessibility and web performance.
+          I've been building for the web since 2013, first as a freelancer for
+          agencies and brands, and for Louis Vuitton since 2019. As a Front-End
+          Architect, my job is to support other developers, so they have what
+          they need to build. I bring a product mindset and design skills.
         </p>
         <p class="actions">
           <a class="btn btn-primary" href="mailto:johann.eltabet@gmail.com"
             >Get in touch</a
           >
-          <a class="btn" href="cv-generic.pdf">CV in PDF</a>
+          <a class="btn" href="johann-eltabet-cv.pdf">CV in PDF</a>
         </p>
 
         <p class="print-only">
@@ -543,35 +587,33 @@
         I joined Louis Vuitton's web platform in 2019 as a freelancer and went
         in-house in 2023.
       </p>
-      <h3 id="design-system">Design system</h3>
+      <h3 id="design-system">Design System</h3>
       <p>
-        I lead the design system that product teams build on: Vue and
-        framework-agnostic components, design tokens from Figma to code, and
-        documentation in Storybook.
+        I lead the Design System that 6 squads build on: Vue and framework-agnostic components, design tokens from Figma to code, and documentation in Storybook.
       </p>
-      <!-- TODO: add outcome / metrics if shareable (number of teams, products, components, adoption) -->
-
       <h3 id="accessibility">Accessibility</h3>
       <p>
-        As accessibility referent, I help with audits, code reviews and fixes, I
-        built an automated testing suite, and I build WCAG into the design
-        system's component APIs so that it becomes a shared practice.
+        As accessibility lead for the tech department, I help with audits, code reviews and fixes, I built an automated testing suite that runs in CI/CD, and I build WCAG into the Design System's component APIs so that it becomes a shared practice.
       </p>
-      <h3 id="web-performance">Web performance</h3>
+      <h3 id="tooling">Tooling</h3>
       <p>
-        I work on the platform's performance: server-side rendering with Nuxt,
-        Core Web Vitals, and caching and edge optimization with Akamai.
+        I work on the tools Front-End teams use every day: the monorepo, the Vite build, package releases, and CI/CD with GitHub Actions for tests, quality checks and deployments. I also work on shared instructions and skills for GitHub Copilot and Claude Code.
       </p>
-      <h3 id="revamp--vue-3-migration">Revamp &amp; Vue 3 migration</h3>
+      <h3 id="performance-edge-and-monitoring">Performance, edge and monitoring</h3>
       <p>
-        From 2019 to 2022, I co-built Louis Vuitton's new e-commerce front-end
-        from scratch, replacing a legacy monolith with a headless Nuxt
-        application: a component library in Storybook, Jest, a BFF layer and
-        Akamai at the edge. I later worked on its migration from Vue 2 to Vue 3.
+        I work on the platform's performance: server-side rendering with Nuxt, Core Web Vitals, automated checks in CI/CD, caching and EdgeWorkers with Akamai, and monitoring with Dynatrace.
+      </p>
+      <h3 id="revamp-and-migration">Revamp &amp; Migration</h3>
+      <p>
+        From 2019 to 2022, I co-built Louis Vuitton's new e-commerce Front-End from scratch, replacing a legacy monolith with a headless Nuxt application: a component library, automated testing, server-side rendering and Akamai at the edge. I later worked on its migration from Vue 2 to Vue 3.
+      </p>
+      <h3 id="editorial-campaigns">Editorial campaigns</h3>
+      <p>
+        I also worked on immersive editorial campaigns, with landing pages and rich animations.
       </p>
       <h2 id="earlier-work">Earlier work</h2>
       <p>
-        Ten years of freelance work, from 2013 to 2023, for agencies and brands.
+        Freelance work from 2013 to 2019, for agencies and brands.
       </p>
       <h3 id="e-commerce-and-web-apps">E-commerce and web apps</h3>
       <div
@@ -585,7 +627,7 @@
             <span class="name"><strong>Frames Dealer</strong></span
             ><span class="sep">: </span>Stock footage e-commerce selling premium
             shots by filmmakers, built with Vue Storefront on a Pimcore
-            back-end.
+            Back-End.
             <span class="tags"
               ><span class="tag">Vue.js</span
               ><span class="tag">Nuxt</span></span
@@ -594,7 +636,7 @@
           <li>
             <span class="name"><strong>BAM Karaoke Box</strong></span
             ><span class="sep">: </span>Website for karaoke boxes, with booking
-            and playlist creation. I built the whole front-end.
+            and playlist creation. I built the whole Front-End.
             <span class="tags"
               ><span class="tag">Vue.js</span
               ><span class="tag">Symfony</span></span
@@ -602,7 +644,7 @@
           </li>
           <li>
             <span class="name"><strong>Restopolitan</strong></span
-            ><span class="sep">: </span>Front-end for a startup offering
+            ><span class="sep">: </span>Front-End for a startup offering
             restaurant meal subscriptions.
             <span class="tags"
               ><span class="tag">Sass</span
@@ -627,7 +669,7 @@
                 ><strong>MW Architecture</strong></a
               ></span
             ><span class="sep">: </span>Custom WordPress theme for an
-            architecture firm, front-end and back-end.
+            architecture firm, Front-End and Back-End.
             <span class="tags"
               ><span class="tag">WordPress</span
               ><span class="tag">Vanilla JS</span></span
@@ -636,7 +678,7 @@
           <li>
             <span class="name"
               ><strong>Cinéfondation</strong> (Festival de Cannes)</span
-            ><span class="sep">: </span>Front-end of the festival's
+            ><span class="sep">: </span>Front-End of the festival's
             Cinéfondation web application.
             <span class="tags"
               ><span class="tag">Vue.js</span
@@ -646,7 +688,7 @@
           <li>
             <span class="name"><strong>Val d'Oise Numérique</strong></span
             ><span class="sep">: </span>Institutional website about the
-            department's digital initiatives. I built the whole front-end.
+            department's digital initiatives. I built the whole Front-End.
             <span class="tags"
               ><span class="tag">Vue.js</span><span class="tag">Symfony</span
               ><span class="tag">Accessibility</span></span
@@ -655,7 +697,7 @@
           <li>
             <span class="name"><strong>Bebeprema</strong> (AbbVie)</span
             ><span class="sep">: </span>Information website helping parents of
-            premature babies. Front-end and back-end.
+            premature babies. Front-End and Back-End.
             <span class="tags"
               ><span class="tag">Vue.js</span
               ><span class="tag">WordPress JSON API</span></span
@@ -673,7 +715,7 @@
         <ul>
           <li>
             <span class="name"><strong>Cegos</strong></span
-            ><span class="sep">: </span>Front-end integrations for the brand
+            ><span class="sep">: </span>Front-End integrations for the brand
             websites of this professional training company, from 2015.
             <span class="tags"
               ><span class="tag">Sass</span
@@ -690,8 +732,8 @@
           </li>
           <li>
             <span class="name"><strong>L'Oréal</strong></span
-            ><span class="sep">: </span>Front-end of a UK beauty website.
-            <span class="tags"><span class="tag">Front-end</span></span>
+            ><span class="sep">: </span>Front-End of a UK beauty website.
+            <span class="tags"><span class="tag">Front-End</span></span>
           </li>
           <li>
             <span class="name"><strong>Mister Pasha</strong> (DPD Group)</span
@@ -712,14 +754,16 @@
       <h2 id="experience">Experience</h2>
       <h3 id="louis-vuitton--paris">Louis Vuitton · Paris</h3>
       <p>
-        Solution Architect, Front-End · 2026 – present<br />
+        Front-End Architect · 2026 – present<br />
         Senior Front-End Developer, in-house · 2023 – 2026<br />
         Senior Front-End Developer, freelance · 2019 – 2023
       </p>
-      <h3 id="freelance-and-sensologyio--paris">
-        Freelance and Sensology.io · Paris
-      </h3>
-      <p>Front-End Developer for agencies and brands · 2013 – 2023</p>
+      <p>
+        Stack and tools: Vue, Nuxt, TypeScript, Node.js, Web Components, Vite,
+        Storybook, Figma, GitHub Actions, Akamai EdgeWorkers, Dynatrace
+      </p>
+      <h3 id="freelance--paris">Freelance · Paris</h3>
+      <p>Front-End Developer for agencies and brands · 2013 – 2019</p>
       <h3 id="internships--paris">Internships · Paris</h3>
       <p>Graphic designer · 2010</p>
     </main>
@@ -780,7 +824,7 @@
           >
         </li>
         <li>
-          <a href="cv-generic.pdf" title="CV in PDF"
+          <a href="johann-eltabet-cv.pdf" title="CV in PDF"
             ><svg
               viewBox="0 0 24 24"
               aria-hidden="true"
@@ -831,30 +875,71 @@
           "</button>";
         s.after(nav);
         var b = nav.querySelectorAll("button");
-        var step = function () {
-          var li = s.querySelector("li");
-          var gap =
-            parseFloat(getComputedStyle(s.querySelector("ul")).columnGap) || 0;
-          return li
-            ? li.getBoundingClientRect().width + gap
-            : s.clientWidth * 0.8;
+        var reduce = matchMedia("(prefers-reduced-motion: reduce)");
+        var goal = null; /* where a tap is heading, so fast taps add up */
+        var timer;
+        var max = function () {
+          return s.scrollWidth - s.clientWidth;
         };
-        var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth";
+        /* scroll position that brings each card to the text column */
+        var stops = function () {
+          var pad = parseFloat(getComputedStyle(s).scrollPaddingLeft) || 0;
+          var left = s.getBoundingClientRect().left;
+          return Array.from(s.querySelectorAll("li"), function (li) {
+            var x = li.getBoundingClientRect().left - left + s.scrollLeft - pad;
+            return Math.max(0, Math.min(max(), Math.round(x)));
+          });
+        };
+        var pos = function () {
+          return goal === null ? s.scrollLeft : goal;
+        };
+        var go = function (dir) {
+          var from = pos();
+          var next = stops().filter(function (x) {
+            return dir > 0 ? x > from + 4 : x < from - 4;
+          });
+          if (!next.length) return;
+          goal = dir > 0 ? Math.min.apply(null, next) : Math.max.apply(null, next);
+          s.scrollTo({ left: goal, behavior: reduce.matches ? "auto" : "smooth" });
+          settle();
+          upd();
+        };
+        var settle = function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            goal = null;
+            upd();
+          }, 180);
+        };
         b[0].onclick = function () {
-          s.scrollBy({ left: -step(), behavior: reduce });
+          go(-1);
         };
         b[1].onclick = function () {
-          s.scrollBy({ left: step(), behavior: reduce });
+          go(1);
         };
+        /* aria-disabled, not disabled: the button keeps focus at each end */
         var upd = function () {
-          b[0].disabled = s.scrollLeft < 4;
-          b[1].disabled = s.scrollLeft + s.clientWidth > s.scrollWidth - 4;
-          nav.hidden = s.scrollWidth <= s.clientWidth + 4;
+          b[0].setAttribute("aria-disabled", pos() < 4);
+          b[1].setAttribute("aria-disabled", pos() > max() - 4);
+          nav.hidden = max() <= 4;
         };
-        s.addEventListener("scroll", upd, { passive: true });
+        s.addEventListener(
+          "scroll",
+          function () {
+            settle();
+            upd();
+          },
+          { passive: true },
+        );
+        s.addEventListener(
+          "touchstart",
+          function () {
+            goal = null;
+          },
+          { passive: true },
+        );
         addEventListener("resize", upd);
+        if (document.fonts) document.fonts.ready.then(upd);
         upd();
       });
     </script>
