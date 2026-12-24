@@ -46,7 +46,8 @@
 
         /* --- 1. Primitives: edit these ------------------------------------ */
         --cv-bg: #fff; /* page background */
-        --cv-fg: #0f1728; /* text */
+        --cv-fg: #0f1728; /* titles, lines, buttons */
+        --cv-body: rgb(0 0 0 / 0.9); /* body copy */
         --cv-accent: #2563eb; /* the one accent colour (blue) */
         --cv-space: 1rem; /* "respiration": every margin, padding and gap scales from it */
         --cv-font-base: 1.0625rem; /* body text size */
@@ -133,6 +134,7 @@
         :root {
           --cv-bg: #0b1220;
           --cv-fg: #e8eefc;
+          --cv-body: rgb(255 255 255 / 0.9);
           --cv-accent-text: color-mix(
             in srgb,
             var(--cv-accent) 55%,
@@ -518,13 +520,73 @@
       .markdown-body h2 {
         margin: var(--cv-space-2xl) 0 var(--cv-space-m);
         padding-top: var(--cv-space-s);
-        border-top: var(--cv-border-strong) solid var(--cv-fg);
+        position: relative;
         color: var(--cv-accent-text);
         text-decoration: none;
+      }
+      .markdown-body h2::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        border-top: var(--cv-border-strong) solid var(--cv-fg);
+      }
+      /* The line draws itself as the section scrolls in.
+         Without support, or with reduced motion, it is simply there. */
+      @supports (animation-timeline: view()) {
+        /* max-height: on very tall screens the last section never gets
+           high enough to finish its line */
+        @media (prefers-reduced-motion: no-preference) and (max-height: 1300px) {
+          /* not the first one: it is already on screen on load */
+          .markdown-body h2 ~ h2::before {
+            transform-origin: left;
+            animation: draw cubic-bezier(0.33, 1, 0.68, 1) both;
+            animation-timeline: view();
+            animation-range: cover 18% cover 40%;
+          }
+        }
+      }
+      @keyframes draw {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      /* Press feedback */
+      .btn,
+      .slider-nav button {
+        transition: background-color 150ms ease-out;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .btn,
+        .slider-nav button {
+          transition:
+            transform 150ms cubic-bezier(0.23, 1, 0.32, 1),
+            background-color 150ms ease-out;
+        }
+        .btn:active,
+        .slider-nav button:active:not([aria-disabled="true"]) {
+          transform: scale(0.97);
+        }
       }
       .markdown-body h2,
       .markdown-body h3 {
         text-wrap: balance; /* even lines when a title wraps */
+      }
+      .hero p:not(.lede),
+      .markdown-body p,
+      .markdown-body li {
+        color: var(--cv-body);
+      }
+      .cards-list .name {
+        color: var(--cv-fg);
+      }
+      /* Space under subtitles: more before cards, which have their own frame */
+      .markdown-body h3 {
+        margin-bottom: var(--cv-space-s);
+      }
+      .markdown-body h3:has(+ .cards-list) {
+        margin-bottom: var(--cv-space-m);
       }
       @media (max-width: 768px) {
         .markdown-body h2 {
@@ -579,7 +641,7 @@
         </p>
 
         <p>
-          I've been building for the web since 2013, first as a freelancer for
+          Hi, I'm Johann. I've been building for the web since 2013, first as a freelancer for
           agencies and brands, and for Louis Vuitton since 2019. As a Front-End
           Architect, my job is to support other developers, so they have what
           they need to build. I bring a product mindset and design skills.
@@ -856,6 +918,9 @@
     </footer>
 
     <script>
+      /* iOS only applies :active when the page listens to touches */
+      document.addEventListener("touchstart", function () {}, { passive: true });
+
       /* Prev/next buttons for the sliders (the scrollbar is hidden). Without JS the sliders still scroll by touch, trackpad or keyboard. */
       document.querySelectorAll(".cards-list").forEach(function (s) {
         var ic = function (d) {
